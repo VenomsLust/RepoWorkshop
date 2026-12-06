@@ -116,6 +116,18 @@ public partial class IssuesViewModel : ViewModelBase {
     /// <summary>Whether to show the "select an issue" hint (neither details nor the form).</summary>
     public bool ShowPlaceholder => Detail is null && !IsComposing;
 
+    /// <summary>Width of the issue list, in pixels; shared by every repository and saved in the settings.</summary>
+    public double ListWidth {
+        get => _services.Settings.IssueListWidth;
+        set {
+            if (_services.Settings.IssueListWidth != value) {
+                _services.Settings.IssueListWidth = value;
+                _services.SaveSettings();
+                OnPropertyChanged();
+            }
+        }
+    }
+
     /// <summary>The state button's text.</summary>
     public string ToggleStateText => Detail?.Issue.IsOpen == false ? "Reopen" : "Close";
 

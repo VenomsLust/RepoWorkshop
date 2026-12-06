@@ -7,45 +7,56 @@
              x:DataType="vm:IssuesViewModel">
 
     <DockPanel>
-        <WrapPanel DockPanel.Dock="Top" Classes="toolbar" Margin="0,0,0,6">
-            <ComboBox ItemsSource="{Binding StateFilters}" SelectedItem="{Binding StateFilter}" MinWidth="90" />
-            <TextBox Text="{Binding SearchText}" PlaceholderText="Search issues" Width="200">
+        <!-- One row: the search box takes the slack; actions on the selected issue live in the details header
+             and the list's right-click menu. -->
+        <DockPanel DockPanel.Dock="Top" Margin="0,0,0,6">
+            <StackPanel DockPanel.Dock="Right" Classes="toolbar" Margin="6,0,0,0">
+                <ProgressBar IsIndeterminate="True" IsVisible="{Binding IsLoading}" Width="60" MinWidth="0" VerticalAlignment="Center" />
+                <Button Content="Refresh" Command="{Binding RefreshCommand}" />
+                <Button Content="New issue…" Command="{Binding StartNewIssueCommand}" />
+            </StackPanel>
+            <ComboBox DockPanel.Dock="Left" ItemsSource="{Binding StateFilters}" SelectedItem="{Binding StateFilter}"
+                      MinWidth="90" Margin="0,0,6,0" />
+            <TextBox Text="{Binding SearchText}" PlaceholderText="Search issues" Width="240"
+                     HorizontalAlignment="Left">
                 <TextBox.KeyBindings>
                     <KeyBinding Gesture="Enter" Command="{Binding RefreshCommand}" />
                 </TextBox.KeyBindings>
             </TextBox>
-            <Button Content="Refresh" Command="{Binding RefreshCommand}" />
-            <Separator />
-            <Button Content="New issue…" Command="{Binding StartNewIssueCommand}" />
-            <Button Content="Branch from issue…" Command="{Binding CreateBranchCommand}"
-                    ToolTip.Tip="Create a branch named after the selected issue and switch to it" />
-            <Button Content="Open in browser" Command="{Binding OpenInBrowserCommand}"
-                    ToolTip.Tip="Open the selected issue (or the issue list) on the tracker's website" />
-            <ProgressBar IsIndeterminate="True" IsVisible="{Binding IsLoading}" Width="60" MinWidth="0" VerticalAlignment="Center" />
-        </WrapPanel>
+        </DockPanel>
         <TextBlock DockPanel.Dock="Top" Classes="secondary small" Text="{Binding StatusText}" TextWrapping="Wrap" Margin="0,0,0,6" />
 
-        <Grid>
+        <!-- The list's width is restored and saved in code-behind; the details take the rest. -->
+        <Grid x:Name="Body">
             <Grid.ColumnDefinitions>
-                <ColumnDefinition Width="2*" MinWidth="200" />
+                <ColumnDefinition Width="380" MinWidth="200" />
                 <ColumnDefinition Width="10" />
-                <ColumnDefinition Width="3*" MinWidth="240" />
+                <ColumnDefinition Width="*" MinWidth="240" />
             </Grid.ColumnDefinitions>
 
             <Panel Grid.Column="0">
             <ListBox ItemsSource="{Binding Items}" SelectedItem="{Binding SelectedIssue}">
+                <ListBox.ContextMenu>
+                    <ContextMenu>
+                        <MenuItem Header="Branch from issue…" Command="{Binding CreateBranchCommand}" />
+                        <MenuItem Header="Open in browser" Command="{Binding OpenInBrowserCommand}" />
+                    </ContextMenu>
+                </ListBox.ContextMenu>
                 <ListBox.ItemTemplate>
                     <DataTemplate x:DataType="issues:IssueSummary">
+                        <!-- The title gets the full row; the date and labels share the second line. -->
                         <StackPanel Margin="0,2" Spacing="1">
                             <DockPanel>
                                 <TextBlock DockPanel.Dock="Left" Classes="mono small branch" Text="{Binding Key}"
                                            VerticalAlignment="Center" Margin="0,0,8,0" />
-                                <TextBlock DockPanel.Dock="Right" Classes="secondary mono small" Text="{Binding UpdatedText}"
-                                           VerticalAlignment="Center" Margin="8,0,0,0" />
-                                <TextBlock Text="{Binding Title}" TextTrimming="CharacterEllipsis" />
+                                <TextBlock Text="{Binding Title}" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding Title}" />
                             </DockPanel>
-                            <TextBlock Classes="secondary small" TextTrimming="CharacterEllipsis"
-                                       Text="{Binding LabelsText}" IsVisible="{Binding HasLabels}" />
+                            <DockPanel>
+                                <TextBlock DockPanel.Dock="Left" Classes="secondary mono small" Text="{Binding UpdatedText}"
+                                           VerticalAlignment="Center" />
+                                <TextBlock Classes="secondary small" TextTrimming="CharacterEllipsis" Margin="10,0,0,0"
+                                           Text="{Binding LabelsText}" IsVisible="{Binding HasLabels}" VerticalAlignment="Center" />
+                            </DockPanel>
                         </StackPanel>
                     </DataTemplate>
                 </ListBox.ItemTemplate>
@@ -54,7 +65,7 @@
                        HorizontalAlignment="Center" VerticalAlignment="Center" />
             </Panel>
 
-            <GridSplitter Grid.Column="1" Background="Transparent" ResizeDirection="Columns" />
+            <GridSplitter x:Name="ListSplitter" Grid.Column="1" Background="Transparent" ResizeDirection="Columns" />
 
             <Panel Grid.Column="2">
                 <TextBlock Classes="secondary" Text="Select an issue." IsVisible="{Binding ShowPlaceholder}"
@@ -72,14 +83,26 @@
                     </StackPanel>
                     <ScrollViewer HorizontalScrollBarVisibility="Disabled">
                         <StackPanel Spacing="8" Margin="0,0,12,0">
-                            <SelectableTextBlock Classes="subtitle" Text="{Binding Detail.Issue.Title}" TextWrapping="Wrap" />
+                            <DockPanel>
+                                <StackPanel DockPanel.Dock="Right" Classes="toolbar" VerticalAlignment="Top" Margin="12,0,0,0">
+                                    <Button Content="Branch from issue…" Command="{Binding CreateBranchCommand}"
+                                            ToolTip.Tip="Create a branch named after this issue and switch to it" />
+                                    <Button Content="Open in browser" Command="{Binding OpenInBrowserCommand}"
+                                            ToolTip.Tip="Open this issue on the tracker's website" />
+                                </StackPanel>
+                                <SelectableTextBlock Classes="subtitle" Text="{Binding Detail.Issue.Title}" TextWrapping="Wrap" />
+                            </DockPanel>
                             <WrapPanel>
                                 <TextBlock Classes="mono small branch" Text="{Binding Detail.Issue.Key}" Margin="0,0,10,0" />
                                 <TextBlock Classes="secondary small" Text="{Binding Detail.Issue.Status}" Margin="0,0,10,0" />
                                 <TextBlock Classes="secondary small" Text="{Binding Detail.Issue.Author, StringFormat='opened by {0}'}" Margin="0,0,10,0" />
                                 <TextBlock Classes="secondary small" Text="{Binding Detail.Issue.LabelsText}" />
                             </WrapPanel>
-                            <md:MarkdownScrollViewer Markdown="{Binding DetailBody}" SelectionEnabled="True" />
+                            <md:MarkdownScrollViewer Markdown="{Binding DetailBody}" SelectionEnabled="True">
+                                <md:MarkdownScrollViewer.Styles>
+                                    <StyleInclude Source="/Views/MarkdownStyles.axaml" />
+                                </md:MarkdownScrollViewer.Styles>
+                            </md:MarkdownScrollViewer>
                             <ItemsControl ItemsSource="{Binding DetailComments}">
                                 <ItemsControl.ItemTemplate>
                                     <DataTemplate x:DataType="vm:IssueCommentItem">
@@ -87,7 +110,11 @@
                                                 Padding="0,8,0,4" Margin="0,4,0,0">
                                             <StackPanel Spacing="4">
                                                 <TextBlock Classes="secondary small" Text="{Binding Header}" />
-                                                <md:MarkdownScrollViewer Markdown="{Binding Markdown}" SelectionEnabled="True" />
+                                                <md:MarkdownScrollViewer Markdown="{Binding Markdown}" SelectionEnabled="True">
+                                                    <md:MarkdownScrollViewer.Styles>
+                                                        <StyleInclude Source="/Views/MarkdownStyles.axaml" />
+                                                    </md:MarkdownScrollViewer.Styles>
+                                                </md:MarkdownScrollViewer>
                                             </StackPanel>
                                         </Border>
                                     </DataTemplate>

@@ -84,7 +84,42 @@ public partial class RepoViewModel : ViewModelBase, IDisposable {
 
     /// <summary>The selected tab: Branches, Changes, History, Stashes or Issues.</summary>
     [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(ShowChangedFilesPanel))]
     public partial int SelectedTabIndex { get; set; }
+
+    /// <summary>
+    /// Whether the user wants the Changed files panel; shared by every repository and saved in the settings.
+    /// </summary>
+    public bool IsChangedFilesPanelEnabled {
+        get => _services.Settings.ShowChangedFilesPanel;
+        set {
+            if (_services.Settings.ShowChangedFilesPanel != value) {
+                _services.Settings.ShowChangedFilesPanel = value;
+                _services.SaveSettings();
+                OnPropertyChanged();
+                OnPropertyChanged(nameof(ShowChangedFilesPanel));
+            }
+        }
+    }
+
+    /// <summary>
+    /// Whether the Changed files panel is showing: when it is enabled and the tab works with the working tree
+    /// (Branches, Changes, Stashes), not on History or Issues.
+    /// </summary>
+    public bool ShowChangedFilesPanel =>
+        IsChangedFilesPanelEnabled && SelectedTabIndex is BranchesTab or ChangesTab or StashesTab;
+
+    /// <summary>Width of the Changed files panel, in pixels; shared by every repository and saved in the settings.</summary>
+    public double ChangedFilesPanelWidth {
+        get => _services.Settings.ChangedFilesPanelWidth;
+        set {
+            if (_services.Settings.ChangedFilesPanelWidth != value) {
+                _services.Settings.ChangedFilesPanelWidth = value;
+                _services.SaveSettings();
+                OnPropertyChanged();
+            }
+        }
+    }
 
     /// <summary>The branch name, or a description of a detached HEAD.</summary>
     [ObservableProperty]
