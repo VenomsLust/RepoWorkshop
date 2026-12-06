@@ -1,7 +1,6 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using System.Reflection;
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using System.Threading;
@@ -44,9 +43,7 @@ public sealed partial class ApiHost : IAsyncDisposable {
     }
 
     /// <summary>The app version, reported by app.info.</summary>
-    public static string Version =>
-        typeof(ApiHost).Assembly.GetCustomAttribute<AssemblyInformationalVersionAttribute>()?.InformationalVersion.Split('+')[0]
-        ?? "0.0.0";
+    public static string Version => AppVersion.Text;
 
     /// <summary>All API methods.</summary>
     public IReadOnlyCollection<ApiMethodInfo> Methods => _methods.Values;

@@ -56,6 +56,23 @@
                        Text="Only programs running as your Windows user can connect. Destructive actions always ask you first." />
         </StackPanel>
 
+        <StackPanel Spacing="6">
+            <TextBlock Classes="subtitle" Text="Updates" />
+            <TextBlock Classes="secondary small" Text="{Binding CurrentVersionText}" />
+            <CheckBox IsChecked="{Binding CheckForUpdates}"
+                      Content="Check for updates automatically (a notice appears in the status bar)" />
+            <DockPanel>
+                <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Spacing="6" Margin="8,0,0,0">
+                    <Button Content="Release notes" Command="{Binding OpenReleaseNotesCommand}" IsVisible="{Binding HasNewerRelease}" />
+                    <Button Content="Install update" Classes="accent" Command="{Binding InstallUpdateCommand}"
+                            IsVisible="{Binding HasNewerRelease}"
+                            ToolTip.Tip="Saves your settings, downloads the installer and runs it; Repo Workshop closes when it starts" />
+                    <Button Content="Check for updates" Command="{Binding CheckForUpdatesNowCommand}" />
+                </StackPanel>
+                <TextBlock Classes="secondary small" TextWrapping="Wrap" VerticalAlignment="Center" Text="{Binding UpdateStatus}" />
+            </DockPanel>
+        </StackPanel>
+
         <StackPanel Orientation="Horizontal" Spacing="8" HorizontalAlignment="Right">
             <Button Content="Save" Classes="accent" IsDefault="True" MinWidth="80" Click="OnSave" />
             <Button Content="Cancel" IsCancel="True" MinWidth="80" Click="OnCancel" />

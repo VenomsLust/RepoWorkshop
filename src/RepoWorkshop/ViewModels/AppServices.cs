@@ -19,6 +19,7 @@ public sealed class AppServices {
         DiffService diff,
         GitHubAccountService gitHub,
         IssueTrackerService issues,
+        UpdateService updates,
         LogService log,
         IDialogService dialogs) {
         _store = store;
@@ -28,6 +29,7 @@ public sealed class AppServices {
         Diff = diff;
         GitHub = gitHub;
         Issues = issues;
+        Updates = updates;
         Log = log;
         Dialogs = dialogs;
     }
@@ -49,6 +51,9 @@ public sealed class AppServices {
 
     /// <summary>Finds each repository's issue tracker.</summary>
     public IssueTrackerService Issues { get; }
+
+    /// <summary>Checks for and installs new releases.</summary>
+    public UpdateService Updates { get; }
 
     /// <summary>The output log.</summary>
     public LogService Log { get; }

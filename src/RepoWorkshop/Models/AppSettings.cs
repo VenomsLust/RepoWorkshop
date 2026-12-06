@@ -17,6 +17,12 @@ public sealed class AppSettings {
     /// <summary>Whether the named-pipe API (used by the rw command and LLM agents) is running.</summary>
     public bool ApiEnabled { get; set; } = true;
 
+    /// <summary>Whether to look for a newer release in the background and show a notice in the status bar.</summary>
+    public bool CheckForUpdates { get; set; } = true;
+
+    /// <summary>A release version whose status-bar notice the user hid; newer releases show it again.</summary>
+    public string? DismissedUpdateVersion { get; set; }
+
     /// <summary>Whether the Changed files panel is shown beside the Branches, Changes and Stashes tabs.</summary>
     public bool ShowChangedFilesPanel { get; set; } = true;
 
