@@ -1,0 +1,41 @@
+# Builds a Release of Repo Workshop and rw when a version tag (v1.2.3) is pushed,
+# and attaches the zipped output to a GitHub Release.
+name: Release
+
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+
+      - name: Test
+        run: dotnet test RepoWorkshop.slnx -c Release
+
+      - name: Publish
+        shell: pwsh
+        run: |
+          $version = '${{ github.ref_name }}'.TrimStart('v')
+          foreach ($name in 'RepoWorkshop', 'RepoWorkshop.Cli') {
+            dotnet publish "src/$name/$name.csproj" -c Release -r win-x64 --self-contained false `
+              -o out/RepoWorkshop -p:DebugType=None -p:Version=$version
+            if ($LASTEXITCODE -ne 0) { throw "dotnet publish of $name failed." }
+          }
+          Copy-Item skills out/RepoWorkshop/skills -Recurse
+          Compress-Archive out/RepoWorkshop/* "RepoWorkshop-$version-win-x64.zip"
+
+      - name: Create GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          files: RepoWorkshop-*.zip
+          generate_release_notes: true

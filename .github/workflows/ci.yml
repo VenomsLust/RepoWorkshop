@@ -1,0 +1,24 @@
+# Builds and tests every push and pull request; warnings fail the build
+# (the repo is kept at zero warnings).
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+
+      - name: Build
+        run: dotnet build RepoWorkshop.slnx -c Release -warnaserror
+
+      - name: Test
+        run: dotnet test RepoWorkshop.slnx -c Release --no-build
