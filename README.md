@@ -2,11 +2,20 @@
 
 A desktop front end (C# / Avalonia) for managing git repositories and branches, grouped into **Projects**. Diffs open in [WinMerge](https://winmerge.org/).
 
-## Requirements
+## Install
+
+Download `RepoWorkshop-<version>-setup.exe` from the [Releases](https://github.com/VenomsLust/RepoWorkshop/releases) page. It installs per user (no admin rights) to `%LOCALAPPDATA%\Programs\RepoWorkshop` and bundles the .NET runtime. If Git or WinMerge is missing, it offers to install them with winget. Optional tasks add a desktop shortcut, install the Claude Code skill, and put `rw` on your PATH. A portable `-win-x64.zip` is attached to each release too.
+
+## Requirements (to build)
 
 - .NET 10 SDK
 - Git for Windows on `PATH`
 - WinMerge (auto-detected from the registry / Program Files; or set the path in **Settings**)
+- [Inno Setup 6](https://jrsoftware.org/isinfo.php), only to build the installer locally (`installer/RepoWorkshop.iss`)
+
+## Releases
+
+Pushing a tag like `v1.2.0` runs [.github/workflows/release.yml](.github/workflows/release.yml): it tests, publishes self-contained, builds the installer and the zip, and creates a GitHub Release. [ci.yml](.github/workflows/ci.yml) builds (warnings as errors) and tests every push to `main` and every pull request.
 
 ## Build & run
 
@@ -73,4 +82,5 @@ src/RepoWorkshop/
   Views/        Avalonia windows / user controls, dialogs
 tests/RepoWorkshop.Tests/   xUnit tests (git parsing/integration, pipe protocol, rw argument parsing)
 skills/repo-workshop/       SKILL.md for AI agents
+installer/                  Inno Setup script for the Windows installer
 ```

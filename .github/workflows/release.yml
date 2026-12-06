@@ -1,5 +1,6 @@
-# Builds a Release of Repo Workshop and rw when a version tag (v1.2.3) is pushed,
-# and attaches the zipped output to a GitHub Release.
+# Builds a Release of Repo Workshop and rw when a version tag (v1.2.3) is pushed, and
+# attaches an installer and a portable zip to a GitHub Release. Both are self-contained,
+# so users don't need the .NET runtime.
 name: Release
 
 on:
@@ -26,16 +27,30 @@ jobs:
         shell: pwsh
         run: |
           $version = '${{ github.ref_name }}'.TrimStart('v')
+          "VERSION=$version" >> $env:GITHUB_ENV
           foreach ($name in 'RepoWorkshop', 'RepoWorkshop.Cli') {
-            dotnet publish "src/$name/$name.csproj" -c Release -r win-x64 --self-contained false `
+            dotnet publish "src/$name/$name.csproj" -c Release -r win-x64 --self-contained true `
               -o out/RepoWorkshop -p:DebugType=None -p:Version=$version
             if ($LASTEXITCODE -ne 0) { throw "dotnet publish of $name failed." }
           }
+
+      - name: Build installer
+        shell: pwsh
+        run: |
+          choco install innosetup -y --no-progress
+          & "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe" /Q "/DAppVersion=$env:VERSION" installer/RepoWorkshop.iss
+          if ($LASTEXITCODE -ne 0) { throw "Inno Setup failed." }
+
+      - name: Build portable zip
+        shell: pwsh
+        run: |
           Copy-Item skills out/RepoWorkshop/skills -Recurse
-          Compress-Archive out/RepoWorkshop/* "RepoWorkshop-$version-win-x64.zip"
+          Compress-Archive out/RepoWorkshop/* "out/RepoWorkshop-$env:VERSION-win-x64.zip"
 
       - name: Create GitHub Release
         uses: softprops/action-gh-release@v2
         with:
-          files: RepoWorkshop-*.zip
+          files: |
+            out/RepoWorkshop-*-setup.exe
+            out/RepoWorkshop-*-win-x64.zip
           generate_release_notes: true
