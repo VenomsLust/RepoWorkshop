@@ -266,13 +266,35 @@ public partial class RepoViewModel : ViewModelBase, IDisposable {
     public bool HasBranch(string name) =>
         LocalBranches.Any(b => b.Name == name) || RemoteBranches.Any(b => b.ShortName == name);
 
-    /// <summary>Like <see cref="ExecuteAsync"/>, but reports a failure in a dialog when <paramref name="interactive"/>.</summary>
+    /// <summary>
+    /// Like <see cref="ExecuteAsync"/>, but reports a failure in a dialog when <paramref name="interactive"/>.
+    /// When the failure was an authentication error, offers to sign in to GitHub and retries once.
+    /// </summary>
     internal async Task<bool> RunActionAsync(string title, Func<Task<GitResult>> action, bool interactive) {
         GitResult result = await ExecuteAsync(action);
-        if (!result.Success && interactive) {
-            await _services.Dialogs.ShowMessageAsync($"{title} failed — {Name}", result.Message);
+        if (result.Success || !interactive) {
+            return result.Success;
         }
-        return result.Success;
+
+        if (GitHubAccountService.IsAuthenticationFailure(result)) {
+            bool signIn = await _services.Dialogs.ConfirmAsync($"{title} failed — {Name}",
+                $"{result.Message}\n\nThe remote needs you to sign in. Sign in to GitHub and try again?", "Sign in…");
+            if (!signIn) {
+                return false;
+            }
+            GitResult login = await _services.GitHub.SignInAsync();
+            if (!login.Success) {
+                await _services.Dialogs.ShowMessageAsync("GitHub sign-in", login.Message.Length > 0 ? login.Message : "Sign-in was cancelled.");
+                return false;
+            }
+            result = await ExecuteAsync(action);
+            if (result.Success) {
+                return true;
+            }
+        }
+
+        await _services.Dialogs.ShowMessageAsync($"{title} failed — {Name}", result.Message);
+        return false;
     }
 
     /// <summary>Stops watching the folder.</summary>

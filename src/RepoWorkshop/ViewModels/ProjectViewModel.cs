@@ -9,6 +9,7 @@ using System.Threading.Tasks;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using RepoWorkshop.Models;
+using RepoWorkshop.Services;
 
 namespace RepoWorkshop.ViewModels;
 
@@ -186,13 +187,13 @@ public partial class ProjectViewModel : ViewModelBase {
     [RelayCommand]
     private Task RefreshAll() => RefreshAllAsync();
 
-    /// <summary>Fetches every repository.</summary>
+    /// <summary>Fetches every repository, offering a GitHub sign-in if any needed one.</summary>
     [RelayCommand]
-    private Task FetchAll() => FetchAllAsync();
+    private Task FetchAll() => RunRemoteBulkAsync("Fetch", FetchAllAsync);
 
-    /// <summary>Pulls every repository.</summary>
+    /// <summary>Pulls every repository, offering a GitHub sign-in if any needed one.</summary>
     [RelayCommand]
-    private Task PullAll() => PullAllAsync();
+    private Task PullAll() => RunRemoteBulkAsync("Pull", PullAllAsync);
 
     /// <summary>Asks for a branch name and switches every repository that has it.</summary>
     [RelayCommand]
@@ -262,6 +263,33 @@ public partial class ProjectViewModel : ViewModelBase {
             _services.Log.Info(summary + ".");
         }
         return results;
+    }
+
+    /// <summary>
+    /// Runs a project-wide fetch or pull for the UI. When some repositories failed to authenticate,
+    /// offers to sign in to GitHub and then runs it again.
+    /// </summary>
+    private async Task RunRemoteBulkAsync(string title, Func<Task<IReadOnlyList<RepoOpResult>>> run) {
+        IReadOnlyList<RepoOpResult> results = await run();
+        List<string> authFailed = results
+            .Where(r => r.Outcome == RepoOpOutcome.Failed && GitHubAccountService.IsAuthenticationFailure(new GitResult(1, "", r.Message ?? "")))
+            .Select(r => r.Repo)
+            .ToList();
+        if (authFailed.Count == 0) {
+            return;
+        }
+
+        bool signIn = await _services.Dialogs.ConfirmAsync($"{title} failed",
+            $"{string.Join(", ", authFailed)} could not sign in to the remote. Sign in to GitHub and try again?", "Sign in…");
+        if (!signIn) {
+            return;
+        }
+        GitResult login = await _services.GitHub.SignInAsync();
+        if (!login.Success) {
+            await _services.Dialogs.ShowMessageAsync("GitHub sign-in", login.Message.Length > 0 ? login.Message : "Sign-in was cancelled.");
+            return;
+        }
+        await run();
     }
 
     /// <summary>Finds git repositories at or below <paramref name="folder"/>, up to <paramref name="depth"/> levels down.</summary>

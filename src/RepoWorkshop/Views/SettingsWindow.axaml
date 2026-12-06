@@ -34,6 +34,21 @@
         </StackPanel>
 
         <StackPanel Spacing="6">
+            <TextBlock Classes="subtitle" Text="GitHub" />
+            <TextBlock Classes="secondary small" TextWrapping="Wrap"
+                       Text="Accounts git uses for fetch, pull and push, stored by Git Credential Manager. Signing in opens GitHub in your browser; changes apply right away." />
+            <DockPanel>
+                <StackPanel DockPanel.Dock="Right" Spacing="6" Margin="8,0,0,0">
+                    <Button Content="Sign in…" Command="{Binding SignInToGitHubCommand}" HorizontalAlignment="Stretch" />
+                    <Button Content="Sign out" Command="{Binding SignOutOfGitHubCommand}" HorizontalAlignment="Stretch" />
+                </StackPanel>
+                <ListBox ItemsSource="{Binding GitHubAccounts}" SelectedItem="{Binding SelectedGitHubAccount}"
+                         MinHeight="40" MaxHeight="120" />
+            </DockPanel>
+            <TextBlock Classes="secondary small" TextWrapping="Wrap" Text="{Binding GitHubStatus}" />
+        </StackPanel>
+
+        <StackPanel Spacing="6">
             <TextBlock Classes="subtitle" Text="Automation" />
             <CheckBox IsChecked="{Binding ApiEnabled}"
                       Content="Enable the local API (rw command and LLM agents)" />

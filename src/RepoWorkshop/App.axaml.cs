@@ -46,10 +46,11 @@ public partial class App : Application {
             GitService git = new(log);
             WinMergeService winMerge = new(() => settings.WinMergePath);
             DiffService diff = new(git, winMerge);
+            GitHubAccountService gitHub = new(log);
 
             MainWindow window = new();
             DialogService dialogs = new(() => window);
-            AppServices services = new(store, settings, git, winMerge, diff, log, dialogs);
+            AppServices services = new(store, settings, git, winMerge, diff, gitHub, log, dialogs);
 
             MainViewModel main = new(services);
             window.DataContext = main;

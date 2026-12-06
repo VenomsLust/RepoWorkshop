@@ -16,6 +16,7 @@ public sealed class AppServices {
         GitService git,
         WinMergeService winMerge,
         DiffService diff,
+        GitHubAccountService gitHub,
         LogService log,
         IDialogService dialogs) {
         _store = store;
@@ -23,6 +24,7 @@ public sealed class AppServices {
         Git = git;
         WinMerge = winMerge;
         Diff = diff;
+        GitHub = gitHub;
         Log = log;
         Dialogs = dialogs;
     }
@@ -38,6 +40,9 @@ public sealed class AppServices {
 
     /// <summary>Opens file and revision comparisons in WinMerge.</summary>
     public DiffService Diff { get; }
+
+    /// <summary>GitHub sign-in through Git Credential Manager.</summary>
+    public GitHubAccountService GitHub { get; }
 
     /// <summary>The output log.</summary>
     public LogService Log { get; }

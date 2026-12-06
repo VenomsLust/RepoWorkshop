@@ -70,6 +70,14 @@ public sealed partial class ApiHost {
                 SelectedProject = call.Main.SelectedProject?.Name,
             }));
 
+        yield return Query("github.accounts",
+            "GitHub accounts git can push and fetch with (stored by Git Credential Manager). Signing in or out is only possible in the app (Settings > GitHub).",
+            [],
+            async call => {
+                IReadOnlyList<string>? accounts = await call.Services.GitHub.ListAccountsAsync();
+                return new { CredentialManagerAvailable = accounts is not null, Accounts = accounts ?? [] };
+            });
+
         yield return Command("app.activate", "Bring the app window to the front.", [],
             call => {
                 call.Services.Dialogs.BringToFront();

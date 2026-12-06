@@ -85,6 +85,7 @@ These methods make the app ask the user to approve in a dialog: `repo.revert`, `
 - Error code **-32001** means **the user declined**. Do not retry or look for a workaround; tell the user and ask how they'd like to proceed.
 - Only push, merge, delete or amend when the user has asked for it. Creating branches, staging and committing as part of a requested task is fine.
 - Pull is fast-forward only. If it fails because branches have diverged, report it; don't force anything.
+- If a fetch, pull or push fails with an authentication error, `rw github.accounts` shows which GitHub accounts git has. Don't try to sign in yourself: ask the user to sign in under **Settings > GitHub** in the app.
 
 ## Using plain git alongside `rw`
 
