@@ -65,6 +65,14 @@ public partial class IssuesViewModel : ViewModelBase {
     [NotifyCanExecuteChangedFor(nameof(AddCommentCommand), nameof(ToggleStateCommand))]
     public partial IssueDetail? Detail { get; set; }
 
+    /// <summary>The shown issue's description as display Markdown ("No description." when empty).</summary>
+    [ObservableProperty]
+    public partial string DetailBody { get; set; } = "";
+
+    /// <summary>The shown issue's comments, prepared for display.</summary>
+    [ObservableProperty]
+    public partial IReadOnlyList<IssueCommentItem> DetailComments { get; set; } = [];
+
     /// <summary>Whether a request to the tracker is running.</summary>
     [ObservableProperty]
     [NotifyCanExecuteChangedFor(nameof(CreateIssueCommand), nameof(AddCommentCommand), nameof(ToggleStateCommand))]
@@ -320,6 +328,17 @@ public partial class IssuesViewModel : ViewModelBase {
             IsComposing = false;
         }
         _ = LoadDetailAsync(value);
+    }
+
+    /// <summary>Prepares the shown issue's description and comments for display.</summary>
+    partial void OnDetailChanged(IssueDetail? value) {
+        if (value is null || _provider is null) {
+            DetailBody = "";
+            DetailComments = [];
+            return;
+        }
+        DetailBody = string.IsNullOrWhiteSpace(value.Body) ? "*No description.*" : _provider.ToDisplayMarkdown(value.Body);
+        DetailComments = value.Comments.Select(c => new IssueCommentItem(c.Header, _provider.ToDisplayMarkdown(c.Body))).ToList();
     }
 
     /// <summary>Reloads when the state filter changes.</summary>

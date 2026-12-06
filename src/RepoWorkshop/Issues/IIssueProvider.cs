@@ -23,6 +23,12 @@ public interface IIssueProvider {
     /// <summary>The account requests are made as; null when signed out or not yet known (before the first request).</summary>
     string? SignedInAs { get; }
 
+    /// <summary>
+    /// Converts an issue's or comment's text into Markdown for display: GitHub links its #123 and
+    /// @user references; a tracker with another markup (such as Jira's) would convert it here.
+    /// </summary>
+    string ToDisplayMarkdown(string text);
+
     /// <summary>Lists issues, most recently updated first.</summary>
     Task<IReadOnlyList<IssueSummary>> ListAsync(IssueQuery query, CancellationToken ct = default);
 

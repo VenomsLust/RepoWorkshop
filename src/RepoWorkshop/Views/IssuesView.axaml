@@ -2,6 +2,7 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:vm="using:RepoWorkshop.ViewModels"
              xmlns:issues="using:RepoWorkshop.Issues"
+             xmlns:md="https://github.com/whistyun/Markdown.Avalonia.Tight"
              x:Class="RepoWorkshop.Views.IssuesView"
              x:DataType="vm:IssuesViewModel">
 
@@ -78,15 +79,15 @@
                                 <TextBlock Classes="secondary small" Text="{Binding Detail.Issue.Author, StringFormat='opened by {0}'}" Margin="0,0,10,0" />
                                 <TextBlock Classes="secondary small" Text="{Binding Detail.Issue.LabelsText}" />
                             </WrapPanel>
-                            <SelectableTextBlock Text="{Binding Detail.Body}" TextWrapping="Wrap" />
-                            <ItemsControl ItemsSource="{Binding Detail.Comments}">
+                            <md:MarkdownScrollViewer Markdown="{Binding DetailBody}" SelectionEnabled="True" />
+                            <ItemsControl ItemsSource="{Binding DetailComments}">
                                 <ItemsControl.ItemTemplate>
-                                    <DataTemplate x:DataType="issues:IssueComment">
+                                    <DataTemplate x:DataType="vm:IssueCommentItem">
                                         <Border BorderBrush="{DynamicResource SystemControlForegroundBaseLowBrush}" BorderThickness="0,1,0,0"
                                                 Padding="0,8,0,4" Margin="0,4,0,0">
                                             <StackPanel Spacing="4">
                                                 <TextBlock Classes="secondary small" Text="{Binding Header}" />
-                                                <SelectableTextBlock Text="{Binding Body}" TextWrapping="Wrap" />
+                                                <md:MarkdownScrollViewer Markdown="{Binding Markdown}" SelectionEnabled="True" />
                                             </StackPanel>
                                         </Border>
                                     </DataTemplate>
