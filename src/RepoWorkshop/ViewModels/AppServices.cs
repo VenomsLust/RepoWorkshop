@@ -1,4 +1,5 @@
 using System;
+using RepoWorkshop.Issues;
 using RepoWorkshop.Models;
 using RepoWorkshop.Services;
 
@@ -17,6 +18,7 @@ public sealed class AppServices {
         WinMergeService winMerge,
         DiffService diff,
         GitHubAccountService gitHub,
+        IssueTrackerService issues,
         LogService log,
         IDialogService dialogs) {
         _store = store;
@@ -25,6 +27,7 @@ public sealed class AppServices {
         WinMerge = winMerge;
         Diff = diff;
         GitHub = gitHub;
+        Issues = issues;
         Log = log;
         Dialogs = dialogs;
     }
@@ -43,6 +46,9 @@ public sealed class AppServices {
 
     /// <summary>GitHub sign-in through Git Credential Manager.</summary>
     public GitHubAccountService GitHub { get; }
+
+    /// <summary>Finds each repository's issue tracker.</summary>
+    public IssueTrackerService Issues { get; }
 
     /// <summary>The output log.</summary>
     public LogService Log { get; }

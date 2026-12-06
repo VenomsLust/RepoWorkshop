@@ -21,6 +21,7 @@
       <PrivateAssets Condition="'$(Configuration)' != 'Debug'">All</PrivateAssets>
     </PackageReference>
     <PackageReference Include="CommunityToolkit.Mvvm" Version="8.4.2" />
+    <PackageReference Include="Markdown.Avalonia.Tight" Version="12.0.2" />
   </ItemGroup>
   <ItemGroup>
     <InternalsVisibleTo Include="RepoWorkshop.Tests" />

@@ -40,6 +40,7 @@ Settings and projects are stored in `%APPDATA%\RepoWorkshop\settings.json`. Set 
 - Merge conflicts: conflicted files are shown in red with a banner; double-click (or "Resolve in WinMerge…") opens a three-way merge (ours | base | theirs) whose saved result is written back to the file. Stage it to mark it resolved.
 - Branches: checkout (local, or a remote branch as a new tracking branch), create, delete, merge into current.
 - Fetch / pull (fast-forward only) / push (sets upstream on first push).
+- Issues tab (per repository): the repository's GitHub Issues, found from its remotes. Filter open/closed/all, search, read an issue with its comments (Markdown rendered as on GitHub, with `#123` and `@user` linked), create issues, comment, close/reopen, open in the browser, and create a branch named after an issue (e.g. `12-fix-login-crash`). It signs in with whichever account under **Settings → GitHub** can see the repository; public repositories also work signed out. Trackers are pluggable (`src/RepoWorkshop/Issues/`): another tracker (Jira, GitLab, …) implements `IIssueProvider` plus an `IIssueTrackerResolver` that recognizes its repositories.
 - GitHub sign-in: **Settings → GitHub** lists the accounts Git Credential Manager has stored for git, with Sign in (GitHub's browser sign-in) and Sign out. When a fetch, pull or push fails to authenticate, the app offers to sign in and retries.
 - Changes: staged and unstaged lists, stage/unstage (Ctrl/Shift-click for several), commit, amend.
 - History: the last 300 commits of the selected branch and the files each one changed.
@@ -64,6 +65,7 @@ rw ui.compareBranch --branch feature/x   # opens WinMerge for the user
 
 - `rw` prints JSON results (errors as JSON on stderr, exit code 1) and starts the app if it isn't running.
 - `--message-file <path>` / `--json-file <path>` (use `-` for stdin) pass multi-line text without shell-quoting problems.
+- `issue.list`, `issue.show` and `issue.branch` read issues and make a branch for one; `issue.create`, `issue.comment`, `issue.close` and `issue.reopen` post to the tracker and always ask the user to confirm first.
 - `github.accounts` lists the GitHub accounts git can use (read-only; signing in is only possible in the app).
 - `repo.diff` returns diff text; `ui.resolveConflict` opens a conflict in WinMerge's three-way merge.
 - Destructive requests (revert files, delete branch, drop stash, remove project/repo, amend a pushed commit) show a confirmation dialog in the app. Declining returns error code -32001.
@@ -78,6 +80,7 @@ src/RepoWorkshop.Api/   Named-pipe protocol, server and client (shared by the ap
 src/RepoWorkshop.Cli/   rw.exe command-line client
 src/RepoWorkshop/
   Automation/   API method handlers (run on the UI thread against the view models)
+  Issues/       Issue tracker abstraction (IIssueProvider) and the GitHub Issues implementation
   Models/       Plain data: settings, projects, repo refs, git results
   Services/     GitService (git CLI), WinMergeService, DiffService, SettingsStore, LogService
   ViewModels/   MainViewModel → ProjectViewModel → RepoViewModel → Changes/History/Stashes (CommunityToolkit.Mvvm)

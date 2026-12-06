@@ -5,6 +5,8 @@ using Avalonia.Controls.ApplicationLifetimes;
 using Avalonia.Markup.Xaml;
 using Avalonia.Styling;
 using RepoWorkshop.Automation;
+using RepoWorkshop.Issues;
+using RepoWorkshop.Issues.GitHub;
 using RepoWorkshop.Models;
 using RepoWorkshop.Services;
 using RepoWorkshop.ViewModels;
@@ -47,10 +49,11 @@ public partial class App : Application {
             WinMergeService winMerge = new(() => settings.WinMergePath);
             DiffService diff = new(git, winMerge);
             GitHubAccountService gitHub = new(log);
+            IssueTrackerService issues = new(git, [new GitHubIssueResolver(new GitHubCredentials(gitHub))]);
 
             MainWindow window = new();
             DialogService dialogs = new(() => window);
-            AppServices services = new(store, settings, git, winMerge, diff, gitHub, log, dialogs);
+            AppServices services = new(store, settings, git, winMerge, diff, gitHub, issues, log, dialogs);
 
             MainViewModel main = new(services);
             window.DataContext = main;

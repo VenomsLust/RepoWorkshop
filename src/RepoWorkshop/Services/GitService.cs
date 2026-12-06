@@ -135,6 +135,24 @@ public sealed class GitService {
         return result.StdOut.Split('\n', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
     }
 
+    /// <summary>The remotes and their fetch URLs, "origin" first.</summary>
+    public async Task<IReadOnlyList<GitRemote>> GetRemoteUrlsAsync(string repoPath) {
+        GitResult result = await RunAsync(repoPath, ["remote", "-v"], CancellationToken.None).ConfigureAwait(false);
+        return result.Success ? ParseRemoteUrls(result.StdOut) : [];
+    }
+
+    /// <summary>Parses <c>git remote -v</c> output into fetch URLs, "origin" first.</summary>
+    internal static IReadOnlyList<GitRemote> ParseRemoteUrls(string output) {
+        List<GitRemote> remotes = [];
+        foreach (string line in output.Split('\n', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)) {
+            string[] parts = line.Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries);
+            if (parts.Length == 3 && parts[2] == "(fetch)") {
+                remotes.Add(new GitRemote(parts[0], parts[1]));
+            }
+        }
+        return remotes.OrderBy(r => r.Name == "origin" ? 0 : 1).ToList();
+    }
+
     /// <summary>Files that differ between two revisions.</summary>
     public async Task<IReadOnlyList<FileChange>> GetChangesBetweenAsync(string repoPath, string from, string to) {
         GitResult result = await RunAsync(repoPath, ["diff", "--name-status", "-z", "-M", from, to, "--"], CancellationToken.None)

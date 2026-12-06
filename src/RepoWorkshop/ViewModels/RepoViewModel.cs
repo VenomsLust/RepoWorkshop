@@ -27,6 +27,9 @@ public partial class RepoViewModel : ViewModelBase, IDisposable {
     /// <summary>Index of the Stashes tab.</summary>
     public const int StashesTab = 3;
 
+    /// <summary>Index of the Issues tab.</summary>
+    public const int IssuesTab = 4;
+
     /// <summary>Shared app services.</summary>
     private readonly AppServices _services;
 
@@ -46,6 +49,7 @@ public partial class RepoViewModel : ViewModelBase, IDisposable {
         Changes = new ChangesViewModel(this, services);
         History = new HistoryViewModel(this, services);
         Stashes = new StashesViewModel(this, services);
+        Issues = new IssuesViewModel(this, services);
         StartWatching();
     }
 
@@ -75,7 +79,10 @@ public partial class RepoViewModel : ViewModelBase, IDisposable {
     /// <summary>The Stashes tab.</summary>
     public StashesViewModel Stashes { get; }
 
-    /// <summary>The selected tab: Branches, Changes, History or Stashes.</summary>
+    /// <summary>The Issues tab.</summary>
+    public IssuesViewModel Issues { get; }
+
+    /// <summary>The selected tab: Branches, Changes, History, Stashes or Issues.</summary>
     [ObservableProperty]
     public partial int SelectedTabIndex { get; set; }
 
@@ -511,8 +518,13 @@ public partial class RepoViewModel : ViewModelBase, IDisposable {
     /// <summary>Refreshes (on the UI thread) after files change on disk.</summary>
     private void OnFilesChanged() => Dispatcher.UIThread.Post(() => _ = RefreshAsync());
 
-    /// <summary>Loads history when the History tab is opened.</summary>
-    partial void OnSelectedTabIndexChanged(int value) => LoadHistoryIfVisible();
+    /// <summary>Loads history when the History tab is opened, and issues the first time the Issues tab is.</summary>
+    partial void OnSelectedTabIndexChanged(int value) {
+        LoadHistoryIfVisible();
+        if (value == IssuesTab) {
+            _ = Issues.EnsureLoadedAsync();
+        }
+    }
 
     /// <summary>History follows the selected local branch.</summary>
     partial void OnSelectedLocalBranchChanged(BranchInfo? value) => LoadHistoryIfVisible();

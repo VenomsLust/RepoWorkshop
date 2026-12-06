@@ -8,6 +8,7 @@ using System.Threading;
 using System.Threading.Tasks;
 using Avalonia.Threading;
 using RepoWorkshop.Api;
+using RepoWorkshop.Issues;
 using RepoWorkshop.Services;
 using RepoWorkshop.ViewModels;
 
@@ -101,6 +102,8 @@ public sealed partial class ApiHost : IAsyncDisposable {
             result = await info.Handler(new ApiCall(info.Name, parameters, _main, _services));
         } catch (GitException ex) {
             throw new ApiException(ApiErrorCodes.OperationFailed, ex.Message);
+        } catch (IssueTrackerException ex) {
+            throw new ApiException(ex.Kind == IssueTrackerErrorKind.NotFound ? ApiErrorCodes.NotFound : ApiErrorCodes.OperationFailed, ex.Message);
         }
         return result is null ? null : JsonSerializer.SerializeToNode(result, ApiProtocol.JsonOptions);
     }
