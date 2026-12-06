@@ -1,6 +1,13 @@
 # Builds a Release of Repo Workshop and rw when a version tag (v1.2.3) is pushed, and
 # attaches an installer and a portable zip to a GitHub Release. Both are self-contained,
 # so users don't need the .NET runtime.
+#
+# Signing (SignPath, see CODE_SIGNING_POLICY.md) runs when the repository variable
+# SIGNPATH_ORGANIZATION_ID is set; without it the release is built unsigned. Also needs:
+#   variables  SIGNPATH_PROJECT_SLUG, SIGNPATH_POLICY_SLUG
+#   secret     SIGNPATH_API_TOKEN
+#   SignPath artifact configurations "app" and "installer" (signpath/*.xml)
+# Each signing request waits for manual approval in SignPath (up to an hour).
 name: Release
 
 on:
@@ -9,10 +16,13 @@ on:
 
 permissions:
   contents: write
+  actions: read
 
 jobs:
   release:
     runs-on: windows-latest
+    env:
+      SIGN: ${{ vars.SIGNPATH_ORGANIZATION_ID != '' }}
     steps:
       - uses: actions/checkout@v7
 
@@ -34,12 +44,75 @@ jobs:
             if ($LASTEXITCODE -ne 0) { throw "dotnet publish of $name failed." }
           }
 
+      - name: Upload unsigned app files
+        if: env.SIGN == 'true'
+        id: upload-app
+        uses: actions/upload-artifact@v7
+        with:
+          name: unsigned-app
+          path: |
+            out/RepoWorkshop/RepoWorkshop.exe
+            out/RepoWorkshop/RepoWorkshop.dll
+            out/RepoWorkshop/RepoWorkshop.Api.dll
+            out/RepoWorkshop/rw.exe
+            out/RepoWorkshop/rw.dll
+          if-no-files-found: error
+
+      - name: Sign app files
+        if: env.SIGN == 'true'
+        uses: signpath/github-action-submit-signing-request@v3
+        with:
+          api-token: ${{ secrets.SIGNPATH_API_TOKEN }}
+          organization-id: ${{ vars.SIGNPATH_ORGANIZATION_ID }}
+          project-slug: ${{ vars.SIGNPATH_PROJECT_SLUG }}
+          signing-policy-slug: ${{ vars.SIGNPATH_POLICY_SLUG }}
+          artifact-configuration-slug: app
+          github-artifact-id: ${{ steps.upload-app.outputs.artifact-id }}
+          wait-for-completion-timeout-in-seconds: 3600
+          output-artifact-directory: out/signed-app
+          parameters: |
+            version: ${{ toJSON(env.VERSION) }}
+
+      - name: Use signed app files
+        if: env.SIGN == 'true'
+        shell: pwsh
+        run: Copy-Item out/signed-app/* out/RepoWorkshop -Force
+
       - name: Build installer
         shell: pwsh
         run: |
           choco install innosetup -y --no-progress
           & "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe" /Q "/DAppVersion=$env:VERSION" installer/RepoWorkshop.iss
           if ($LASTEXITCODE -ne 0) { throw "Inno Setup failed." }
+
+      - name: Upload unsigned installer
+        if: env.SIGN == 'true'
+        id: upload-installer
+        uses: actions/upload-artifact@v7
+        with:
+          name: unsigned-installer
+          path: out/RepoWorkshop-${{ env.VERSION }}-setup.exe
+          if-no-files-found: error
+
+      - name: Sign installer
+        if: env.SIGN == 'true'
+        uses: signpath/github-action-submit-signing-request@v3
+        with:
+          api-token: ${{ secrets.SIGNPATH_API_TOKEN }}
+          organization-id: ${{ vars.SIGNPATH_ORGANIZATION_ID }}
+          project-slug: ${{ vars.SIGNPATH_PROJECT_SLUG }}
+          signing-policy-slug: ${{ vars.SIGNPATH_POLICY_SLUG }}
+          artifact-configuration-slug: installer
+          github-artifact-id: ${{ steps.upload-installer.outputs.artifact-id }}
+          wait-for-completion-timeout-in-seconds: 3600
+          output-artifact-directory: out/signed-installer
+          parameters: |
+            version: ${{ toJSON(env.VERSION) }}
+
+      - name: Use signed installer
+        if: env.SIGN == 'true'
+        shell: pwsh
+        run: Copy-Item out/signed-installer/* out -Force
 
       - name: Build portable zip
         shell: pwsh
@@ -54,3 +127,5 @@ jobs:
             out/RepoWorkshop-*-setup.exe
             out/RepoWorkshop-*-win-x64.zip
           generate_release_notes: true
+          # SignPath Foundation asks for this attribution on download pages.
+          body: ${{ env.SIGN == 'true' && 'Free code signing provided by [SignPath.io](https://about.signpath.io), certificate by [SignPath Foundation](https://signpath.org). See the [Code signing policy](https://github.com/VenomsLust/RepoWorkshop/blob/main/CODE_SIGNING_POLICY.md).' || '' }}

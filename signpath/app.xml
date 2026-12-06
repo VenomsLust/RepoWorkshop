@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SignPath artifact configuration "app": signs Repo Workshop's own executables and
+     assemblies (uploaded by the Release workflow as a zip of just these files). -->
+<artifact-configuration xmlns="http://signpath.io/artifact-configuration/v1">
+  <parameters>
+    <parameter name="version" required="true" />
+  </parameters>
+  <zip-file>
+    <pe-file-set product-name="Repo Workshop" product-version="${version}">
+      <include path="RepoWorkshop.exe" />
+      <include path="RepoWorkshop.dll" />
+      <include path="RepoWorkshop.Api.dll" />
+      <include path="rw.exe" />
+      <include path="rw.dll" />
+      <for-each>
+        <authenticode-sign />
+      </for-each>
+    </pe-file-set>
+  </zip-file>
+</artifact-configuration>
