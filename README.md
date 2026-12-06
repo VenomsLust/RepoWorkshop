@@ -40,6 +40,7 @@ Settings and projects are stored in `%APPDATA%\RepoWorkshop\settings.json`. Set 
 - Merge conflicts: conflicted files are shown in red with a banner; double-click (or "Resolve in WinMerge…") opens a three-way merge (ours | base | theirs) whose saved result is written back to the file. Stage it to mark it resolved.
 - Branches: checkout (local, or a remote branch as a new tracking branch), create, delete, merge into current.
 - Fetch / pull (fast-forward only) / push (sets upstream on first push).
+- GitHub sign-in: **Settings → GitHub** lists the accounts Git Credential Manager has stored for git, with Sign in (GitHub's browser sign-in) and Sign out. When a fetch, pull or push fails to authenticate, the app offers to sign in and retries.
 - Changes: staged and unstaged lists, stage/unstage (Ctrl/Shift-click for several), commit, amend.
 - History: the last 300 commits of the selected branch and the files each one changed.
 - Stashes: stash (including untracked files), apply, pop, drop.
@@ -63,6 +64,7 @@ rw ui.compareBranch --branch feature/x   # opens WinMerge for the user
 
 - `rw` prints JSON results (errors as JSON on stderr, exit code 1) and starts the app if it isn't running.
 - `--message-file <path>` / `--json-file <path>` (use `-` for stdin) pass multi-line text without shell-quoting problems.
+- `github.accounts` lists the GitHub accounts git can use (read-only; signing in is only possible in the app).
 - `repo.diff` returns diff text; `ui.resolveConflict` opens a conflict in WinMerge's three-way merge.
 - Destructive requests (revert files, delete branch, drop stash, remove project/repo, amend a pushed commit) show a confirmation dialog in the app. Declining returns error code -32001.
 - The API can be turned off in **Settings → Automation**.

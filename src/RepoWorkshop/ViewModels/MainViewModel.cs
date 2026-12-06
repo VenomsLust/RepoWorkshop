@@ -120,7 +120,8 @@ public partial class MainViewModel : ViewModelBase {
     /// <summary>Shows the settings window and applies the changes if saved.</summary>
     [RelayCommand]
     private async Task OpenSettingsAsync() {
-        SettingsViewModel vm = new(_services.Settings, _services.Dialogs);
+        SettingsViewModel vm = new(_services.Settings, _services.Dialogs, _services.GitHub);
+        _ = vm.LoadGitHubAccountsAsync();
         if (!await _services.Dialogs.ShowSettingsAsync(vm)) {
             return;
         }
