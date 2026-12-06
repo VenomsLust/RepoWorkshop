@@ -23,6 +23,9 @@ public sealed class AppSettings {
     /// <summary>A release version whose status-bar notice the user hid; newer releases show it again.</summary>
     public string? DismissedUpdateVersion { get; set; }
 
+    /// <summary>The main window's size, position and maximized state when the app last closed.</summary>
+    public WindowPlacement? MainWindow { get; set; }
+
     /// <summary>Whether the Changed files panel is shown beside the Branches, Changes and Stashes tabs.</summary>
     public bool ShowChangedFilesPanel { get; set; } = true;
 

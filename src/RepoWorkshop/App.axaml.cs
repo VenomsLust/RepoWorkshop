@@ -57,6 +57,11 @@ public partial class App : Application {
 
             MainViewModel main = new(services);
             window.DataContext = main;
+            window.RestorePlacement(settings.MainWindow);
+            window.Closing += (_, _) => {
+                settings.MainWindow = window.CapturePlacement();
+                services.SaveSettings();
+            };
             desktop.MainWindow = window;
 
             ApiHost api = new(main, services);
