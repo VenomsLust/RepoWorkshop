@@ -17,6 +17,15 @@ public sealed class AppSettings {
     /// <summary>Whether the named-pipe API (used by the rw command and LLM agents) is running.</summary>
     public bool ApiEnabled { get; set; } = true;
 
+    /// <summary>Whether the Changed files panel is shown beside the Branches, Changes and Stashes tabs.</summary>
+    public bool ShowChangedFilesPanel { get; set; } = true;
+
+    /// <summary>Width of the Changed files panel, in pixels.</summary>
+    public double ChangedFilesPanelWidth { get; set; } = 340;
+
+    /// <summary>Width of the issue list on the Issues tab, in pixels.</summary>
+    public double IssueListWidth { get; set; } = 380;
+
     /// <summary>The project selected when the app last closed.</summary>
     public Guid? LastProjectId { get; set; }
 

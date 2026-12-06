@@ -5,45 +5,61 @@
              x:DataType="vm:ProjectViewModel">
 
     <DockPanel>
-        <!-- Project header and project-wide actions -->
-        <StackPanel DockPanel.Dock="Top" Margin="16,12,16,8" Spacing="10">
-            <TextBlock Classes="title" Text="{Binding Name}" />
-            <WrapPanel>
-                <StackPanel Classes="toolbar" Margin="0,0,12,6">
+        <!-- Project name and project-wide actions on one row (the actions wrap only when the window is narrow) -->
+        <DockPanel DockPanel.Dock="Top" Margin="16,10,16,6">
+            <TextBlock DockPanel.Dock="Left" Classes="title" Text="{Binding Name}" TextTrimming="CharacterEllipsis"
+                       VerticalAlignment="Center" Margin="0,0,16,6" MaxWidth="360" />
+            <WrapPanel HorizontalAlignment="Right" VerticalAlignment="Center">
+                <StackPanel Classes="toolbar" Margin="12,0,0,6">
                     <Button Content="Add repository…" Command="{Binding AddRepoCommand}" />
                     <Button Content="Add from folder…" Command="{Binding AddReposFromFolderCommand}"
                             ToolTip.Tip="Add every git repository found in a folder" />
                 </StackPanel>
-                <StackPanel Classes="toolbar" Margin="0,0,12,6">
+                <StackPanel Classes="toolbar" Margin="12,0,0,6">
                     <Button Content="Refresh all" Command="{Binding RefreshAllCommand}" />
                     <Button Content="Fetch all" Command="{Binding FetchAllCommand}" />
                     <Button Content="Pull all" Command="{Binding PullAllCommand}" ToolTip.Tip="Fast-forward only" />
                 </StackPanel>
-                <StackPanel Classes="toolbar" Margin="0,0,0,6">
+                <StackPanel Classes="toolbar" Margin="12,0,0,6">
                     <Button Content="Switch all to…" Command="{Binding SwitchAllCommand}"
                             ToolTip.Tip="Switch every repository that has the branch" />
                     <Button Content="New branch in all…" Command="{Binding CreateBranchAllCommand}"
                             ToolTip.Tip="Create a branch from each repository's current HEAD" />
                 </StackPanel>
             </WrapPanel>
-        </StackPanel>
+        </DockPanel>
 
         <Grid RowDefinitions="Auto,Auto,Auto,*">
-            <!-- Repository list -->
-            <DockPanel Grid.Row="0" Margin="16,4,16,4">
+            <!-- Repository list header; the list collapses to this one row (it starts collapsed with a single repository) -->
+            <DockPanel Grid.Row="0" Margin="12,0,16,2">
                 <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Spacing="2">
                     <Button Content="Rename" Command="{Binding RenameRepoCommand}" Padding="8,2" FontSize="12" />
                     <Button Content="Remove" Command="{Binding RemoveRepoCommand}" Padding="8,2" FontSize="12" />
                 </StackPanel>
-                <TextBlock Classes="section" Text="REPOSITORIES" VerticalAlignment="Center" />
+                <Button Classes="disclosure" Command="{Binding ToggleRepoListCommand}" HorizontalAlignment="Left"
+                        ToolTip.Tip="Show or hide the repository list">
+                    <StackPanel Orientation="Horizontal" Spacing="6">
+                        <TextBlock Classes="section" Text="▸" IsVisible="{Binding !IsRepoListExpanded}" VerticalAlignment="Center" />
+                        <TextBlock Classes="section" Text="▾" IsVisible="{Binding IsRepoListExpanded}" VerticalAlignment="Center" />
+                        <TextBlock Classes="section" Text="{Binding Repos.Count, StringFormat='REPOSITORIES ({0})'}"
+                                   VerticalAlignment="Center" />
+                    </StackPanel>
+                </Button>
             </DockPanel>
 
-            <Panel Grid.Row="1">
+            <Panel Grid.Row="1" IsVisible="{Binding IsRepoListExpanded}">
                 <ListBox ItemsSource="{Binding Repos}" SelectedItem="{Binding SelectedRepo}" Margin="8,0" MaxHeight="220"
                          Grid.IsSharedSizeScope="True">
+                    <ListBox.Styles>
+                        <Style Selector="ListBoxItem">
+                            <Setter Property="Padding" Value="8,4" />
+                            <Setter Property="MinHeight" Value="0" />
+                        </Style>
+                    </ListBox.Styles>
                     <ListBox.ItemTemplate>
                         <DataTemplate x:DataType="vm:RepoViewModel">
-                            <Grid Margin="0,2">
+                            <!-- One line per repository: name and path, branch, sync, changes, status -->
+                            <Grid>
                                 <Grid.ColumnDefinitions>
                                     <ColumnDefinition Width="*" MinWidth="120" />
                                     <ColumnDefinition Width="Auto" SharedSizeGroup="RepoBranch" />
@@ -51,11 +67,12 @@
                                     <ColumnDefinition Width="Auto" SharedSizeGroup="RepoChanges" />
                                     <ColumnDefinition Width="Auto" SharedSizeGroup="RepoStatus" />
                                 </Grid.ColumnDefinitions>
-                                <StackPanel Grid.Column="0" Margin="0,0,16,0">
-                                    <TextBlock Text="{Binding Name}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
+                                <DockPanel Grid.Column="0" Margin="0,0,16,0">
+                                    <TextBlock DockPanel.Dock="Left" Text="{Binding Name}" FontWeight="SemiBold"
+                                               TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
                                     <TextBlock Classes="small secondary" Text="{Binding Path}" TextTrimming="PrefixCharacterEllipsis"
-                                               ToolTip.Tip="{Binding Path}" />
-                                </StackPanel>
+                                               ToolTip.Tip="{Binding Path}" VerticalAlignment="Center" Margin="10,0,0,0" />
+                                </DockPanel>
                                 <TextBlock Grid.Column="1" Classes="branch" Text="{Binding HeadText}" MaxWidth="220"
                                            VerticalAlignment="Center" Margin="0,0,16,0" TextTrimming="CharacterEllipsis"
                                            ToolTip.Tip="{Binding HeadText}" />
@@ -78,8 +95,7 @@
                 </StackPanel>
             </Panel>
 
-            <GridSplitter Grid.Row="2" Height="5" Background="Transparent" ResizeDirection="Rows"
-                          BorderBrush="{StaticResource DividerBrush}" BorderThickness="0,0,0,1" />
+            <Border Grid.Row="2" Height="1" Margin="0,4,0,0" Background="{StaticResource DividerBrush}" />
 
             <!-- Selected repository -->
             <ContentControl Grid.Row="3" Content="{Binding SelectedRepo}" />

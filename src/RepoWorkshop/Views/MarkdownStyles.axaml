@@ -1,0 +1,10 @@
+<Styles xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <!-- Tweaks to Markdown.Avalonia's look for the narrow issue pane. These must be added to each
+         MarkdownScrollViewer's own Styles: the viewer's built-in style wins over app-level styles. -->
+
+    <!-- Lists are indented 40px by default; keep just enough to set nested lists apart. -->
+    <Style Selector="Grid.List">
+        <Setter Property="Margin" Value="12,0,0,0" />
+    </Style>
+</Styles>

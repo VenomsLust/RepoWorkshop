@@ -35,6 +35,7 @@ public partial class ProjectViewModel : ViewModelBase {
         }
         Repos.CollectionChanged += OnReposChanged;
         SelectedRepo = Repos.FirstOrDefault();
+        IsRepoListExpanded = Repos.Count != 1;
     }
 
     /// <summary>The saved project.</summary>
@@ -51,6 +52,13 @@ public partial class ProjectViewModel : ViewModelBase {
     [ObservableProperty]
     [NotifyCanExecuteChangedFor(nameof(RemoveRepoCommand), nameof(RenameRepoCommand))]
     public partial RepoViewModel? SelectedRepo { get; set; }
+
+    /// <summary>
+    /// Whether the repository list is shown. It starts collapsed when there is a single repository (the repository
+    /// header below already names it) and expands again when repositories are added.
+    /// </summary>
+    [ObservableProperty]
+    public partial bool IsRepoListExpanded { get; set; }
 
     /// <summary>E.g. "3 repositories · 1 with changes".</summary>
     public string SummaryText {
@@ -126,6 +134,10 @@ public partial class ProjectViewModel : ViewModelBase {
         return await RunBulkAsync($"Create {name}", available, r => r.CreateBranchAsync(name, null, checkout: true),
             existing.Select(r => new RepoOpResult(r.Name, RepoOpOutcome.Skipped, $"Branch \"{name}\" already exists.")));
     }
+
+    /// <summary>Shows or hides the repository list.</summary>
+    [RelayCommand]
+    private void ToggleRepoList() => IsRepoListExpanded = !IsRepoListExpanded;
 
     /// <summary>Lets the user pick a repository folder and adds it.</summary>
     [RelayCommand]
@@ -339,6 +351,9 @@ public partial class ProjectViewModel : ViewModelBase {
         }
         foreach (RepoViewModel repo in e.NewItems?.OfType<RepoViewModel>() ?? []) {
             repo.PropertyChanged += OnRepoPropertyChanged;
+        }
+        if (e.Action != NotifyCollectionChangedAction.Move) {
+            IsRepoListExpanded = Repos.Count != 1;
         }
         NotifySummaryChanged();
     }
