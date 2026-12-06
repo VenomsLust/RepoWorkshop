@@ -24,6 +24,7 @@ For a dev instance that doesn't touch the user's installed copy, set `REPOWORKSH
   - Event hooks are event handlers (`OnXxx(object? sender, ...)`) and CommunityToolkit `partial void OnXxxChanged` methods.
   - One-line lambda hooks can stay inline (`x.Changed += (_, _) => Update();`); multi-line ones become named event-hook methods.
 - Prefer explicit constructors and fields over primary constructors for classes.
+- **LF line endings** in every text file (`.gitattributes` and `.editorconfig` both say so). Edit files with the Edit/Write tools or Bash heredocs, which write LF. Python's text mode writes **CRLF** on Windows, so a script that writes files must open them with `newline=''` (or `newline='\n'`). After scripted edits, `git ls-files --eol | grep 'w/crlf'` should print nothing.
 
 ## Gotchas
 
