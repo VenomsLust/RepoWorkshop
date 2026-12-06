@@ -55,6 +55,9 @@ From PowerShell: `& "$env:LOCALAPPDATA\Programs\RepoWorkshop\rw.exe" project.lis
 | Branch work | `rw repo.checkout`, `rw repo.createBranch --branch x [--from main]`, `rw repo.merge --branch x` |
 | Stash | `rw repo.stash --message "wip"`, `rw repo.stashes`, `rw repo.stashPop` |
 | Push | `rw repo.push --repo R` (sets the upstream on first push) |
+| Issues | `rw issue.list --repo R [--state open\|closed\|all] [--search text]`, `rw issue.show --repo R --issue 12` |
+| Work on an issue | `rw issue.branch --repo R --issue 12` (creates `12-short-title` from HEAD and switches to it) |
+| Post to an issue | `rw issue.create --repo R --title "..." --message-file body.md`, `rw issue.comment --repo R --issue 12 --message-file c.md`, `rw issue.close` / `issue.reopen` (each asks the user) |
 
 Project-wide methods return a `results` list with an `outcome` of `succeeded`, `failed` or `skipped` per repo. Report any failures or skips to the user rather than assuming everything worked.
 
@@ -80,9 +83,10 @@ Conflicted files appear in `repo.status` as `"kind": "unmerged"`.
 
 ## Confirmations and safety
 
-These methods make the app ask the user to approve in a dialog: `repo.revert`, `repo.deleteBranch`, `repo.stashDrop`, `project.delete`, `project.removeRepo`, and `repo.commit --amend` on an already-pushed commit. The call blocks until they answer.
+These methods make the app ask the user to approve in a dialog: `issue.create`, `issue.comment`, `issue.close`, `issue.reopen`, `repo.revert`, `repo.deleteBranch`, `repo.stashDrop`, `project.delete`, `project.removeRepo`, and `repo.commit --amend` on an already-pushed commit. The call blocks until they answer.
 
 - Error code **-32001** means **the user declined**. Do not retry or look for a workaround; tell the user and ask how they'd like to proceed.
+- Only create, comment on, close or reopen issues when the user asked for it; they are public. Draft the text and let the user approve it in the dialog.
 - Only push, merge, delete or amend when the user has asked for it. Creating branches, staging and committing as part of a requested task is fine.
 - Pull is fast-forward only. If it fails because branches have diverged, report it; don't force anything.
 - If a fetch, pull or push fails with an authentication error, `rw github.accounts` shows which GitHub accounts git has. Don't try to sign in yourself: ask the user to sign in under **Settings > GitHub** in the app.

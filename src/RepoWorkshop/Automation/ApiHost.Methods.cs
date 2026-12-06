@@ -14,7 +14,7 @@ namespace RepoWorkshop.Automation;
 /// <summary>The API's method table: each method's documentation and handler.</summary>
 public sealed partial class ApiHost {
     /// <summary>The tab names accepted by ui.show.</summary>
-    private const string TabNames = "branches, changes, history or stashes";
+    private const string TabNames = "branches, changes, history, stashes or issues";
 
     /// <summary>Default number of commits returned by repo.log.</summary>
     private const int DefaultLogCount = 30;
@@ -498,6 +498,12 @@ public sealed partial class ApiHost {
                 return await RunAsync(call, "Drop stash", r => r.ExecuteAsync(() => call.Services.Git.StashDropAsync(r.Path, stashRef)));
             });
 
+        // ---- Issues ---------------------------------------------------------------------------
+
+        foreach (ApiMethodInfo method in BuildIssueMethods()) {
+            yield return method;
+        }
+
         // ---- UI -------------------------------------------------------------------------------
 
         yield return Command("ui.show", $"Bring the app to the front showing a project, repository and tab ({TabNames}).",
@@ -524,6 +530,7 @@ public sealed partial class ApiHost {
                         "changes" => RepoViewModel.ChangesTab,
                         "history" => RepoViewModel.HistoryTab,
                         "stashes" => RepoViewModel.StashesTab,
+                        "issues" => RepoViewModel.IssuesTab,
                         _ => throw ApiCall.Invalid($"\"tab\" must be one of {TabNames}."),
                     };
                 }

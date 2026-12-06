@@ -104,6 +104,10 @@
             <TabItem Header="{Binding Stashes.Items.Count, StringFormat='Stashes ({0})'}">
                 <ContentControl Content="{Binding Stashes}" />
             </TabItem>
+
+            <TabItem Header="Issues">
+                <ContentControl Content="{Binding Issues}" />
+            </TabItem>
         </TabControl>
 
         <GridSplitter Grid.Column="1" Background="Transparent" ResizeDirection="Columns" />
