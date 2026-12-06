@@ -30,6 +30,13 @@
             <DockPanel>
                 <TextBlock DockPanel.Dock="Right" Classes="small secondary" Text="{Binding WinMergeStatus}" Margin="16,0,0,0" />
                 <TextBlock DockPanel.Dock="Right" Classes="small secondary" Text="{Binding ApiStatus}" Margin="16,0,0,0" />
+                <!-- Update notice: shown when a newer release is out, until dismissed -->
+                <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Margin="16,0,0,0" IsVisible="{Binding ShowUpdateNotice}">
+                    <Button Classes="status-link" Content="{Binding UpdateNoticeText}" ToolTip.Tip="{Binding UpdateNoticeTip}"
+                            Command="{Binding InstallUpdateCommand}" />
+                    <Button Classes="status-link" Content="✕" ToolTip.Tip="Hide until the next version"
+                            Command="{Binding DismissUpdateCommand}" IsVisible="{Binding !IsInstallingUpdate}" />
+                </StackPanel>
                 <TextBlock Classes="small" Classes.error="{Binding StatusIsError}" Text="{Binding StatusText}"
                            TextTrimming="CharacterEllipsis" />
             </DockPanel>

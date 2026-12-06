@@ -4,5 +4,8 @@
     <EnforceCodeStyleInBuild>true</EnforceCodeStyleInBuild>
     <!-- Required for the compiler to check XML doc comments. -->
     <GenerateDocumentationFile>true</GenerateDocumentationFile>
+    <!-- Builds that aren't releases report 0.0.0, which the update check treats as a development build.
+         The release workflow passes -p:Version from the tag. -->
+    <Version>0.0.0</Version>
   </PropertyGroup>
 </Project>

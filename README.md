@@ -6,6 +6,8 @@ A desktop front end (C# / Avalonia) for managing git repositories and branches, 
 
 Download `RepoWorkshop-<version>-setup.exe` from the [Releases](https://github.com/VenomsLust/RepoWorkshop/releases) page. It installs per user (no admin rights) to `%LOCALAPPDATA%\Programs\RepoWorkshop` and bundles the .NET runtime. If Git or WinMerge is missing, it offers to install them with winget. Optional tasks add a desktop shortcut, install the Claude Code skill, and put `rw` on your PATH. A portable `-win-x64.zip` is attached to each release too.
 
+The app checks GitHub for a newer release shortly after it starts and once a day, and shows an **Update to x.y.z** link in the status bar when there is one. Clicking it downloads the installer, checks its SHA-256 digest, runs it and closes the app. Settings > Updates has a **Check for updates** button and turns the background check off. Builds made from source (not from a release tag) report version 0.0.0 and skip the background check.
+
 ## Requirements (to build)
 
 - .NET 10 SDK

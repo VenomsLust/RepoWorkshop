@@ -1,5 +1,8 @@
+using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
+using System.Net.Http;
+using System.Text.Json;
 using System.Threading.Tasks;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
@@ -16,10 +19,18 @@ public partial class SettingsViewModel : ViewModelBase {
     /// <summary>Signs in to and out of GitHub (applied immediately, not on Save).</summary>
     private readonly GitHubAccountService _gitHub;
 
+    /// <summary>Looks up the latest release.</summary>
+    private readonly UpdateService _updates;
+
+    /// <summary>Raised when the user asks to install the update; the window closes (saving) and the app installs it.</summary>
+    public event Action? InstallUpdateRequested;
+
     /// <summary>Copies the current values from <paramref name="settings"/>.</summary>
-    public SettingsViewModel(AppSettings settings, IDialogService dialogs, GitHubAccountService gitHub) {
+    public SettingsViewModel(AppSettings settings, IDialogService dialogs, GitHubAccountService gitHub, UpdateService updates) {
         _dialogs = dialogs;
         _gitHub = gitHub;
+        _updates = updates;
+        CheckForUpdates = settings.CheckForUpdates;
         WinMergePath = settings.WinMergePath ?? "";
         CompareFromMergeBase = settings.CompareFromMergeBase;
         Theme = settings.Theme;
@@ -42,6 +53,39 @@ public partial class SettingsViewModel : ViewModelBase {
     /// <summary>Whether the named-pipe API is enabled.</summary>
     [ObservableProperty]
     public partial bool ApiEnabled { get; set; }
+
+    /// <summary>Whether to check for updates in the background.</summary>
+    [ObservableProperty]
+    public partial bool CheckForUpdates { get; set; }
+
+    /// <summary>Whether an update check is running.</summary>
+    [ObservableProperty]
+    [NotifyCanExecuteChangedFor(nameof(CheckForUpdatesNowCommand))]
+    public partial bool IsCheckingForUpdates { get; set; }
+
+    /// <summary>The result of the last update check.</summary>
+    [ObservableProperty]
+    public partial string UpdateStatus { get; set; } = "";
+
+    /// <summary>The latest release found by "Check for updates", or null.</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(HasNewerRelease))]
+    [NotifyCanExecuteChangedFor(nameof(InstallUpdateCommand), nameof(OpenReleaseNotesCommand))]
+    public partial UpdateInfo? LatestRelease { get; set; }
+
+    /// <summary>Whether "Check for updates" has completed, so <see cref="LatestRelease"/> is current.</summary>
+    public bool HasChecked { get; private set; }
+
+    /// <summary>Whether the user chose to install <see cref="LatestRelease"/>.</summary>
+    public bool InstallRequested { get; private set; }
+
+    /// <summary>Whether <see cref="LatestRelease"/> is newer than the running version.</summary>
+    public bool HasNewerRelease => LatestRelease is not null && LatestRelease.Version > AppVersion.Current;
+
+    /// <summary>E.g. "You're running version 1.2.0."</summary>
+    public string CurrentVersionText => AppVersion.IsDevelopmentBuild
+        ? "You're running a development build (not installed from a release)."
+        : $"You're running version {AppVersion.Text}.";
 
     /// <summary>The GitHub account selected in the accounts list.</summary>
     [ObservableProperty]
@@ -73,6 +117,7 @@ public partial class SettingsViewModel : ViewModelBase {
         settings.CompareFromMergeBase = CompareFromMergeBase;
         settings.Theme = Theme;
         settings.ApiEnabled = ApiEnabled;
+        settings.CheckForUpdates = CheckForUpdates;
     }
 
     /// <summary>Reloads the GitHub accounts list from Git Credential Manager.</summary>
@@ -93,6 +138,39 @@ public partial class SettingsViewModel : ViewModelBase {
             _ => $"Signed in to {accounts.Count} GitHub accounts; git picks the one that has access to each repository.",
         };
     }
+
+    /// <summary>Looks up the latest release and reports whether it is newer.</summary>
+    [RelayCommand(CanExecute = nameof(CanCheckForUpdates))]
+    private async Task CheckForUpdatesNowAsync() {
+        IsCheckingForUpdates = true;
+        UpdateStatus = "Checking for updates…";
+        try {
+            UpdateInfo? latest = await _updates.GetLatestReleaseAsync();
+            LatestRelease = latest;
+            HasChecked = true;
+            UpdateStatus = latest is null ? "No releases have been published yet."
+                : !HasNewerRelease ? $"You have the latest version ({AppVersion.Text})."
+                : AppVersion.IsDevelopmentBuild ? $"The latest release is {latest.VersionText}."
+                : $"Repo Workshop {latest.VersionText} is available.";
+        } catch (Exception ex) when (ex is HttpRequestException or OperationCanceledException or JsonException) {
+            UpdateStatus = ex is OperationCanceledException
+                ? "Couldn't check for updates: GitHub didn't answer in time."
+                : $"Couldn't check for updates: {ex.Message}";
+        } finally {
+            IsCheckingForUpdates = false;
+        }
+    }
+
+    /// <summary>Closes the window (saving) and has the app download and install the update.</summary>
+    [RelayCommand(CanExecute = nameof(HasNewerRelease))]
+    private void InstallUpdate() {
+        InstallRequested = true;
+        InstallUpdateRequested?.Invoke();
+    }
+
+    /// <summary>Opens the latest release's page.</summary>
+    [RelayCommand(CanExecute = nameof(HasNewerRelease))]
+    private void OpenReleaseNotes() => UpdateService.OpenInBrowser(LatestRelease?.ReleaseUrl ?? UpdateService.ReleasesUrl);
 
     /// <summary>Lets the user pick WinMergeU.exe.</summary>
     [RelayCommand]
@@ -136,6 +214,9 @@ public partial class SettingsViewModel : ViewModelBase {
             IsGitHubBusy = false;
         }
     }
+
+    /// <summary>A check can start while none is running.</summary>
+    private bool CanCheckForUpdates() => !IsCheckingForUpdates;
 
     /// <summary>Sign-in is available while no other account operation runs.</summary>
     private bool CanSignInToGitHub() => !IsGitHubBusy;

@@ -53,7 +53,7 @@ public partial class App : Application {
 
             MainWindow window = new();
             DialogService dialogs = new(() => window);
-            AppServices services = new(store, settings, git, winMerge, diff, gitHub, issues, log, dialogs);
+            AppServices services = new(store, settings, git, winMerge, diff, gitHub, issues, new UpdateService(), log, dialogs);
 
             MainViewModel main = new(services);
             window.DataContext = main;
@@ -62,6 +62,8 @@ public partial class App : Application {
             ApiHost api = new(main, services);
             _ = api.ApplySettingsAsync();
             main.SettingsApplied += () => _ = api.ApplySettingsAsync();
+            main.ShutdownRequested += () => desktop.Shutdown();
+            _ = main.RunUpdateChecksAsync();
             // Stop the API on a worker thread: blocking the UI thread on async work that needs it deadlocks the exit.
             desktop.Exit += (_, _) => Task.Run(() => api.DisposeAsync().AsTask()).Wait(ShutdownTimeout);
         }
