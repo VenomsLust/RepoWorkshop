@@ -62,6 +62,9 @@ public sealed class GitHubIssueProvider : IIssueProvider {
     public string? SignedInAs => _account;
 
     /// <inheritdoc />
+    public string ToDisplayMarkdown(string text) => GitHubMarkdown.ToDisplayMarkdown(text, _remote);
+
+    /// <inheritdoc />
     public async Task<IReadOnlyList<IssueSummary>> ListAsync(IssueQuery query, CancellationToken ct = default) {
         int max = Math.Max(1, query.Max);
         List<IssueSummary> issues = [];
