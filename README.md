@@ -6,6 +6,8 @@ A desktop front end (C# / Avalonia) for managing git repositories and branches, 
 
 Download `RepoWorkshop-<version>-setup.exe` from the [Releases](https://github.com/VenomsLust/RepoWorkshop/releases) page. It installs per user (no admin rights) to `%LOCALAPPDATA%\Programs\RepoWorkshop` and bundles the .NET runtime. If Git or WinMerge is missing, it offers to install them with winget. Optional tasks add a desktop shortcut, install the Claude Code skill, and put `rw` on your PATH. A portable `-win-x64.zip` is attached to each release too.
 
+Signed releases: free code signing provided by [SignPath.io](https://about.signpath.io), certificate by [SignPath Foundation](https://signpath.org). See the [Code signing policy](CODE_SIGNING_POLICY.md).
+
 ## Requirements (to build)
 
 - .NET 10 SDK
@@ -16,6 +18,12 @@ Download `RepoWorkshop-<version>-setup.exe` from the [Releases](https://github.c
 ## Releases
 
 Pushing a tag like `v1.2.0` runs [.github/workflows/release.yml](.github/workflows/release.yml): it tests, publishes self-contained, builds the installer and the zip, and creates a GitHub Release. [ci.yml](.github/workflows/ci.yml) builds (warnings as errors) and tests every push to `main` and every pull request.
+
+When the SignPath settings are configured (see the comment at the top of `release.yml`), the release workflow sends the app's own executables and then the installer to SignPath for signing; each request waits for an approver. The artifact configurations to paste into SignPath are in [signpath/](signpath/).
+
+## License
+
+[MIT](LICENSE)
 
 ## Build & run
 
@@ -83,4 +91,5 @@ src/RepoWorkshop/
 tests/RepoWorkshop.Tests/   xUnit tests (git parsing/integration, pipe protocol, rw argument parsing)
 skills/repo-workshop/       SKILL.md for AI agents
 installer/                  Inno Setup script for the Windows installer
+signpath/                   SignPath artifact configurations used to sign releases
 ```

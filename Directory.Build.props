@@ -4,5 +4,11 @@
     <EnforceCodeStyleInBuild>true</EnforceCodeStyleInBuild>
     <!-- Required for the compiler to check XML doc comments. -->
     <GenerateDocumentationFile>true</GenerateDocumentationFile>
+    <!-- File version info; SignPath checks product name and version before signing. -->
+    <Product>Repo Workshop</Product>
+    <Company>VenomsLust</Company>
+    <Copyright>Copyright (c) 2026 VenomsLust</Copyright>
+    <!-- Keep ProductVersion equal to Version (no "+commit" suffix). -->
+    <IncludeSourceRevisionInInformationalVersion>false</IncludeSourceRevisionInInformationalVersion>
   </PropertyGroup>
 </Project>

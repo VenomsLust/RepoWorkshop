@@ -20,6 +20,12 @@ AppVerName=Repo Workshop {#AppVersion}
 AppPublisher=VenomsLust
 AppPublisherURL=https://github.com/VenomsLust/RepoWorkshop
 AppSupportURL=https://github.com/VenomsLust/RepoWorkshop/issues
+AppCopyright=Copyright (c) 2026 VenomsLust
+; Setup's file version info; SignPath checks product name and version before signing.
+VersionInfoVersion={#AppVersion}
+VersionInfoProductName=Repo Workshop
+VersionInfoProductTextVersion={#AppVersion}
+VersionInfoCompany=VenomsLust
 ; Same folder publish.ps1 uses, so the installer upgrades a scripted install in place.
 DefaultDirName={localappdata}\Programs\RepoWorkshop
 DisableProgramGroupPage=yes
